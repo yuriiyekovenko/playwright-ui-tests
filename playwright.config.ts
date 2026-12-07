@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 import { env } from './config/env';
 
 export default defineConfig({
-    testDir: './tests/ui',
+    testDir: './tests',
     timeout: 20_000,
     /* Run tests in files in parallel */
     fullyParallel: true,
@@ -37,7 +37,7 @@ export default defineConfig({
             name: 'firefox',
             use: { ...devices['Desktop Firefox'] },
         },
-{
+        {
             name: 'webkit',
             use: { ...devices['Desktop Safari'] },
         },

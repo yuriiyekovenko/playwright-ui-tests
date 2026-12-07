@@ -1,10 +1,10 @@
-import { test, expect } from '../../fixtures/fixtures';
-import { env } from '../../config/env';
+import { test, expect } from '../fixtures/fixtures';
+import { env } from '../config/env';
 
 test('Login as standard user', async ({ pages }) => {
     await pages.login.open();
     await pages.login.login(env.username, env.password);
-    await pages.inventory.expectTitle('Products');
+    await pages.inventory.expectOnPage();
 });
 
 test('Log out', async ({ pages }) => {

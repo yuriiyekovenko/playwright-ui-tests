@@ -1,11 +1,7 @@
 import { Page, Locator, expect } from '@playwright/test';
 import { BaseAuthenticatedPage } from './base-authenticated-page';
-
-export type SortOrder = 'az' | 'za' | 'lohi' | 'hilo';
-export type InventoryItem = {
-    name: string;
-    price: number;
-};
+import { InventoryItemComponent } from './inventory-item-component';
+import { ItemData, SortOrder } from '../types/types';
 
 export class InventoryPage extends BaseAuthenticatedPage {
     readonly inventoryItems: Locator;
@@ -17,54 +13,42 @@ export class InventoryPage extends BaseAuthenticatedPage {
         this.sortSelect = this.page.getByTestId('product-sort-container');
     }
 
-    private inventoryItem(itemName: string) {
-        return this.inventoryItems.filter({ hasText: itemName });
+    async expectItemCountAtLeast(minItemCount: number) {
+        await expect.poll(() => this.inventoryItems.count()).toBeGreaterThanOrEqual(minItemCount);
     }
 
-    async getAllItems(): Promise<InventoryItem[]> {
-        const itemsData: InventoryItem[] = [];
-        for (let i = 0; i < (await this.inventoryItems.count()); i++) {
-            const name = await this.inventoryItems
-                .nth(i)
-                .getByTestId('inventory-item-name')
-                .innerText();
-            const price = await this.getItemPrice(name);
+    getItem(index: number): InventoryItemComponent {
+        return new InventoryItemComponent(this.inventoryItems.nth(index));
+    }
 
-            itemsData.push({ name, price });
-        }
-        return itemsData;
+    getItemByName(name: string): InventoryItemComponent {
+        const item = this.inventoryItems.filter({
+            has: this.page
+                .getByTestId('inventory-item-name')
+                .and(this.page.getByText(name, { exact: true })),
+        });
+        return new InventoryItemComponent(item);
+    }
+
+    getFirstItems(count: number): InventoryItemComponent[] {
+        return Array.from({ length: count }, (_, i) => this.getItem(i));
+    }
+
+    async getAllItems(): Promise<InventoryItemComponent[]> {
+        const items = await this.inventoryItems.all();
+        return items.map((item) => new InventoryItemComponent(item));
+    }
+
+    async getAllItemsData(): Promise<ItemData[]> {
+        const inventoryItems = await this.getAllItems();
+        return Promise.all(inventoryItems.map((item) => item.getItemData()));
     }
 
     async sortItems(sortOrder: SortOrder) {
         await this.sortSelect.selectOption(sortOrder);
     }
 
-    async addItemToCart(itemName: string) {
-        await this.inventoryItem(itemName).getByRole('button', { name: 'Add to cart' }).click();
-    }
-
-    async removeItemFromCart(itemName: string) {
-        await this.inventoryItem(itemName).getByRole('button', { name: 'Remove' }).click();
-    }
-
-    async getItemPrice(itemName: string) {
-        const priceLocator = this.inventoryItem(itemName).getByTestId('inventory-item-price');
-        await expect(priceLocator).toHaveText(/^\$\d+(?:\.\d{2})$/);
-
-        const priceText = await priceLocator.textContent();
-        if (priceText === null) {
-            throw new Error(`Price text for "${itemName}" is not defined`);
-        }
-
-        const parsedPrice = Number.parseFloat(priceText.slice(1));
-        if (Number.isNaN(parsedPrice)) {
-            throw new Error(`Price for "${itemName}" is not a valid number: "${priceText}"`);
-        }
-
-        return parsedPrice;
-    }
-
-    async openItemDetails(itemName: string) {
-        await this.inventoryItem(itemName).getByTestId('inventory-item-name').click();
+    async expectOnPage() {
+        await this.expectTitle('Products');
     }
 }

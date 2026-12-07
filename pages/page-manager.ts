@@ -1,19 +1,19 @@
 import { Page } from '@playwright/test';
 import { LoginPage } from './login-page';
 import { InventoryPage } from './inventory-page';
-import { InventoryItemPage } from './inventory-item-page';
+import { ItemDetailsPage } from './item-details-page';
 import { CartPage } from './cart-page';
-import { CheckoutStepOnePage } from './checkout-step-one-page';
-import { CheckoutStepTwoPage } from './checkout-step-two-page';
+import { CheckoutCustomerInfoPage } from './checkout-customer-info-page';
+import { CheckoutOverviewPage } from './checkout-overview-page';
 import { CheckoutCompletePage } from './checkout-complete-page';
 
 export class PageManager {
     private _login?: LoginPage;
     private _inventory?: InventoryPage;
-    private _inventoryItem?: InventoryItemPage;
+    private _itemDetails?: ItemDetailsPage;
     private _cart?: CartPage;
-    private _checkoutStepOne?: CheckoutStepOnePage;
-    private _checkoutStepTwo?: CheckoutStepTwoPage;
+    private _checkoutCustomerInfo?: CheckoutCustomerInfoPage;
+    private _checkoutOverview?: CheckoutOverviewPage;
     private _checkoutComplete?: CheckoutCompletePage;
 
     constructor(private page: Page) {}
@@ -26,20 +26,20 @@ export class PageManager {
         return (this._inventory ??= new InventoryPage(this.page));
     }
 
-    get inventoryItem(): InventoryItemPage {
-        return (this._inventoryItem ??= new InventoryItemPage(this.page));
+    get itemDetails(): ItemDetailsPage {
+        return (this._itemDetails ??= new ItemDetailsPage(this.page));
     }
 
     get cart(): CartPage {
         return (this._cart ??= new CartPage(this.page));
     }
 
-    get checkoutStepOne(): CheckoutStepOnePage {
-        return (this._checkoutStepOne ??= new CheckoutStepOnePage(this.page));
+    get checkoutCustomerInfo(): CheckoutCustomerInfoPage {
+        return (this._checkoutCustomerInfo ??= new CheckoutCustomerInfoPage(this.page));
     }
 
-    get checkoutStepTwo(): CheckoutStepTwoPage {
-        return (this._checkoutStepTwo ??= new CheckoutStepTwoPage(this.page));
+    get checkoutOverview(): CheckoutOverviewPage {
+        return (this._checkoutOverview ??= new CheckoutOverviewPage(this.page));
     }
 
     get checkoutComplete(): CheckoutCompletePage {

@@ -1,29 +1,20 @@
 import { Page, Locator, expect } from '@playwright/test';
 import { BaseAuthenticatedPage } from './base-authenticated-page';
+import { ItemDetailsComponent } from './item-details-component';
 
-export class InventoryItemPage extends BaseAuthenticatedPage {
-    readonly addToCartButton: Locator;
-    readonly removeButton: Locator;
+export class ItemDetailsPage extends BaseAuthenticatedPage {
     readonly backToProductsButton: Locator;
+    readonly item: ItemDetailsComponent;
 
     constructor(page: Page) {
         super(page);
-        this.addToCartButton = this.page.getByRole('button', { name: 'Add to cart' });
-        this.removeButton = this.page.getByRole('button', { name: 'Remove' });
         this.backToProductsButton = this.page.getByRole('button', { name: 'Back to products' });
+        this.item = new ItemDetailsComponent(this.page.getByTestId('inventory-item'));
     }
 
-    async addItemToCart() {
-        await this.addToCartButton.click();
-    }
-
-    async expectOnItemDetailsPage() {
+    async expectOnPage() {
         await expect(this.page).toHaveURL(/inventory-item\.html\?id=\d+$/);
         await expect(this.backToProductsButton).toBeVisible();
-    }
-
-    async removeItemFromCart() {
-        await this.removeButton.click();
     }
 
     async backToProducts() {

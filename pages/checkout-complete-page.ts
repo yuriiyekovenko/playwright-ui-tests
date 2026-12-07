@@ -18,4 +18,8 @@ export class CheckoutCompletePage extends BaseAuthenticatedPage {
     async generatePdfOrder() {
         await this.generatePdfOrderButton.click();
     }
+
+    async expectOnPage(): Promise<void> {
+        await this.expectTitle('Checkout: Complete!');
+    }
 }
