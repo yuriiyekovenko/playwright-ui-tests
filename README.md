@@ -1,29 +1,43 @@
-# Playwright UI Testing Practice
+# Playwright UI Tests: SauceDemo
 
-A hands-on project for practising UI test automation with Playwright and TypeScript.
+[![Playwright Tests](https://github.com/yuriiyekovenko/playwright-ui-tests/actions/workflows/playwright.yml/badge.svg?branch=main)](https://github.com/yuriiyekovenko/playwright-ui-tests/actions/workflows/playwright.yml)
 
-The tests cover [SauceDemo](https://www.saucedemo.com), a public demo web shop, and demonstrate:
+UI tests for [SauceDemo](https://www.saucedemo.com), a public demo web shop, written with Playwright and TypeScript.
 
-- Page Object Model
-- custom Playwright fixtures
-- parameterized tests
-- data-driven sorting validation
-- positive and negative test scenarios
-- expected failures for known defects
-- download and PDF content validation
-- GitHub Actions CI
-- Chromium and Firefox execution
-- HTML reporting
+## What it covers
+
+- Login and logout: valid user, locked-out user, invalid or empty credentials, access without login
+- Inventory: item data, item details page, sorting, adding and removing items
+- Cart: cart contents, badge, checkout button state
+- Checkout: required fields, totals and tax, cancelling, recalculation after cart changes, PDF receipt content
+
+## Approach
+
+- **Page objects and components.** Pages are built from reusable components (for example, an item card or a cart list). A `PageManager` fixture gives tests access to all pages.
+- **Independent expected values.** Subtotal, tax and total are calculated in test code (`utils/price.ts`), not read from the app under test.
+- **Test data from the UI or Faker.** Item data is read from the page; customer data is generated. Nothing is hardcoded except credentials.
+- **Known defects.** Tests for known bugs are marked with `test.fail` and an issue annotation. When a bug is fixed, the test starts failing as a reminder to remove the mark.
+- **Assertions.** Simple locator checks stay in tests. An assertion moves into an `expect*` method of a page object when it is complex, depends on page format, groups several checks, or is repeated.
+
+## Project structure
+
+```
+pages/      page objects and components
+tests/      test specs
+fixtures/   custom Playwright fixtures
+utils/      price calculation, PDF parsing
+types/      shared types
+config/     environment variables
+```
 
 ## Setup
 
-Create a `.env` file and install dependencies:
-
 ```bash
 npm ci
+npx playwright install
 ```
 
-Required variables:
+Create a `.env` file:
 
 ```
 BASE_URL=https://www.saucedemo.com
@@ -32,18 +46,15 @@ LOCKED_OUT_USERNAME=locked_out_user
 PASSWORD=secret_sauce
 ```
 
-Set `TEST_ENV=<name>` to load `.env.<name>` instead of `.env`.
+Set `TEST_ENV=<name>` to load `.env.<name>` instead.
 
-## Run locally
-
-```bash
-npm test
-```
-
-## Other commands
+## Run
 
 ```bash
-npm run typecheck
-npm run test:ui
+npm test               # all browsers: Chromium, Firefox, WebKit
+npm run test:ui        # Playwright UI mode
 npm run test:headed
+npm run typecheck
 ```
+
+CI runs on every push and pull request to `main` (GitHub Actions). The HTML report is saved as a build artifact.
