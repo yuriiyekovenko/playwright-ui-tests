@@ -4,6 +4,8 @@
 
 UI tests for [SauceDemo](https://www.saucedemo.com), a public demo web shop, written with Playwright and TypeScript.
 
+**[Latest Allure report](https://yuriiyekovenko.github.io/playwright-ui-tests/)**: results of the last run on `main`, with history and trends across runs.
+
 ## What it covers
 
 - Login and logout: valid user, locked-out user, invalid or empty credentials, access without login
@@ -57,4 +59,13 @@ npm run test:headed
 npm run typecheck
 ```
 
-CI runs on every push and pull request to `main` (GitHub Actions). The HTML report is saved as a build artifact.
+## Reports
+
+- **Playwright HTML report**: `npm run test:report` after a run.
+- **Allure report**: `npm run allure:generate`, then `npm run allure:open`. Configured in `allurerc.mjs`. Local history is kept in `allure-history/`.
+
+## CI
+
+GitHub Actions runs the tests on every push and pull request to `main`. Playwright and Allure reports are saved as build artifacts.
+
+On push to `main`, the Allure report is also published to GitHub Pages. History is carried between runs: the workflow takes `history.jsonl` from the previous report on the `gh-pages` branch, generates the new report with it, and publishes both.
