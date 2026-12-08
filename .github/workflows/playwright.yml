@@ -41,6 +41,15 @@ jobs:
                   path: playwright-report/
                   retention-days: 30
 
+            - name: Checkout Allure history
+              uses: actions/checkout@v6
+              if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+              with:
+                  ref: gh-pages
+                  sparse-checkout: history.jsonl
+                  sparse-checkout-cone-mode: false
+                  path: allure-history/
+
             - name: Generate Allure report
               if: ${{ !cancelled() }}
               run: npm run allure:generate
@@ -53,8 +62,8 @@ jobs:
                   retention-days: 30
 
             - name: Add history to report
-              run: cp allure-history/history.jsonl allure-report/
               if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+              run: cp allure-history/history.jsonl allure-report/
 
             - name: Publish Allure report to GitHub Pages
               uses: peaceiris/actions-gh-pages@v4
