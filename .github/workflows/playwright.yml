@@ -52,6 +52,10 @@ jobs:
                   path: allure-report/
                   retention-days: 30
 
+            - name: Add history to report
+              run: cp allure-history/history.jsonl allure-report/
+              if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+
             - name: Publish Allure report to GitHub Pages
               uses: peaceiris/actions-gh-pages@v4
               if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
