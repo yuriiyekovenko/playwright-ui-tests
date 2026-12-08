@@ -70,4 +70,5 @@ jobs:
               if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
               with:
                   github_token: ${{ secrets.GITHUB_TOKEN }}
-                  publish_dir: ./allure-report
+                  publish_branch: gh-pages
+                  publish_dir: allure-report
