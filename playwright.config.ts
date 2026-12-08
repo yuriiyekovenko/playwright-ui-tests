@@ -17,6 +17,7 @@ export default defineConfig({
         ['list'],
         ['github'],
         ['html', { open: 'on-failure', outputFolder: 'playwright-report' }],
+        ['allure-playwright', { resultsDir: './allure-results' }],
     ],
     /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
     use: {
