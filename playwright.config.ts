@@ -15,7 +15,7 @@ export default defineConfig({
     /* Reporter to use. See https://playwright.dev/docs/test-reporters */
     reporter: [
         ['list'],
-        ['github'],
+        ...(process.env.CI ? [['github'] as const] : []),
         ['html', { open: 'on-failure', outputFolder: 'playwright-report' }],
         ['allure-playwright', { resultsDir: './allure-results' }],
     ],

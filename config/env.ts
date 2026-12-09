@@ -6,6 +6,7 @@ dotenv.config({
         process.cwd(),
         process.env.TEST_ENV ? `.env.${process.env.TEST_ENV}` : '.env',
     ),
+    quiet: true,
 });
 
 function requiredEnv(name: string): string {
