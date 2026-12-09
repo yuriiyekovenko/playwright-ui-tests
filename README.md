@@ -69,3 +69,5 @@ npm run typecheck
 GitHub Actions runs the tests on every push and pull request to `main`. Playwright and Allure reports are saved as build artifacts.
 
 On push to `main`, the Allure report is also published to GitHub Pages. History is carried between runs: the workflow takes `history.jsonl` from the previous report on the `gh-pages` branch, generates the new report with it, and publishes both.
+
+How the Allure setup works and why each step is needed: [docs/allure-setup.md](docs/allure-setup.md).
